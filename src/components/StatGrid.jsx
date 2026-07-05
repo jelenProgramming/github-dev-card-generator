@@ -1,9 +1,9 @@
-export default function StatGrid({ user, stars, forks }) {
+export default function StatGrid({ user, stars, forks, t }) {
   const stats = [
-    { label: 'Repos', value: user.public_repos },
-    { label: 'Stars', value: stars },
-    { label: 'Forks', value: forks },
-    { label: 'Followers', value: user.followers },
+    { label: t.statRepos, value: user.public_repos },
+    { label: t.statStars, value: stars },
+    { label: t.statForks, value: forks },
+    { label: t.statFollowers, value: user.followers },
   ]
   return (
     <div className="stats">

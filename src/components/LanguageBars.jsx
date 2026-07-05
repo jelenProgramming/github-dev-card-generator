@@ -5,11 +5,11 @@ const COLORS = {
   Shell: '#89e051', Swift: '#F05138', Kotlin: '#A97BFF', Dart: '#00B4AB',
 }
 
-export default function LanguageBars({ langs }) {
+export default function LanguageBars({ langs, t }) {
   if (!langs.length) return null
   return (
     <section className="langs">
-      <h3 className="section-title">Top languages</h3>
+      <h3 className="section-title">{t.topLanguages}</h3>
       <div className="langs__list">
         {langs.map((l) => (
           <div className="lang" key={l.name}>

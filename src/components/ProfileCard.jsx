@@ -1,8 +1,12 @@
-function fmtDate(iso) {
-  return new Date(iso).toLocaleDateString('en-GB', { year: 'numeric', month: 'short' })
+function fmtDate(iso, lang) {
+  return new Date(iso).toLocaleDateString(lang === 'de' ? 'de-DE' : 'en-GB', {
+    year: 'numeric',
+    month: 'short',
+  })
 }
 
-export default function ProfileCard({ user }) {
+export default function ProfileCard({ user, t }) {
+  const lang = t.joined === 'dabei seit' ? 'de' : 'en'
   return (
     <section className="profile">
       <img className="profile__avatar" src={user.avatar_url} alt={user.login} />
@@ -23,7 +27,7 @@ export default function ProfileCard({ user }) {
               </a>
             </li>
           )}
-          <li>◷ joined {fmtDate(user.created_at)}</li>
+          <li>◷ {t.joined} {fmtDate(user.created_at, lang)}</li>
         </ul>
       </div>
     </section>

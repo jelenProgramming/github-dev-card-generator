@@ -1,6 +1,6 @@
 import { useState } from 'react'
 
-export default function SearchBar({ onSearch, loading }) {
+export default function SearchBar({ onSearch, loading, t }) {
   const [value, setValue] = useState('')
 
   function submit(e) {
@@ -16,12 +16,12 @@ export default function SearchBar({ onSearch, loading }) {
         className="search__input"
         value={value}
         onChange={(e) => setValue(e.target.value)}
-        placeholder="username"
+        placeholder={t.usernamePlaceholder}
         autoFocus
         spellCheck={false}
       />
       <button className="search__btn" type="submit" disabled={loading}>
-        {loading ? 'Loading…' : 'Look up'}
+        {loading ? t.loading : t.lookUp}
       </button>
     </form>
   )

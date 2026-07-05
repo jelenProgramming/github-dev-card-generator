@@ -366,9 +366,49 @@ body {
   .profile { flex-direction: column; }
 }
 
+/* Masthead top row + language toggle */
+.mastheadTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.mastheadTop .logo {
+  margin-bottom: 0;
+}
+
+.langToggle {
+  display: flex;
+  gap: 2px;
+  border: 1px solid var(--border-2);
+  border-radius: 999px;
+  padding: 2px;
+  background: var(--surface);
+}
+
+.langToggle__btn {
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.langToggle__btn--on {
+  background: var(--text);
+  color: var(--bg);
+}
+
 /* Focus visibility */
 .search__btn:focus-visible,
-.link:focus-visible {
+.link:focus-visible,
+.langToggle__btn:focus-visible {
   outline: 2px solid var(--text);
   outline-offset: 2px;
 }
