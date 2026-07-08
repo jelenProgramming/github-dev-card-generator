@@ -447,3 +447,13 @@ body {
   .result { animation: none; }
   .lang__fill { transition: none; }
 }
+
+/* github-flavored glow, purple-to-blue accents */
+body { background: radial-gradient(900px 500px at 10% -8%, rgba(163, 113, 247, 0.13), transparent 60%), radial-gradient(900px 500px at 100% 0%, rgba(88, 166, 255, 0.1), transparent 55%), var(--bg); }
+.logo__mark { background: linear-gradient(120deg, #a371f7, #58a6ff); color: #0d0f12; box-shadow: 0 0 16px rgba(120, 140, 255, 0.5); }
+.profile { box-shadow: 0 16px 44px rgba(0, 0, 0, 0.45); }
+.profile__avatar { box-shadow: 0 0 0 2px rgba(88, 166, 255, 0.4), 0 0 24px rgba(88, 166, 255, 0.35); }
+.stat__value { background: linear-gradient(120deg, #c9a3ff, #79b8ff); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.search:focus-within { border-color: #58a6ff; box-shadow: 0 0 0 3px rgba(88, 166, 255, 0.16); }
+.repo:hover { border-color: #58a6ff; box-shadow: 0 12px 28px rgba(88, 166, 255, 0.15); }
+.lang__track { background: #0f1420; }
