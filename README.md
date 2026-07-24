@@ -1,30 +1,51 @@
 # DevCard
 
-A clean GitHub profile visualizer. Type any username and get an at-a-glance
-card: profile, key stats, most-used languages, and most-starred repositories.
+Point it at a GitHub username, get back a card worth screenshotting: avatar,
+bio, headline stats, a language breakdown, and the repos that earned the
+most stars. Hit "Download PNG" and the whole thing renders to an image you
+can actually share, instead of just a URL people have to click through.
 
-Built with React + Vite. Data comes from the public GitHub REST API, so there
-are no API keys to configure.
+## Why bytes, not repo count
 
-## Run locally
+Language breakdowns on most "GitHub card" tools count one vote per repo, so
+a person with twenty tiny HTML playgrounds and one real Rust project looks
+like an HTML developer. That's wrong, so this doesn't do that.
+
+Instead, DevCard pulls each repo's actual language byte counts from GitHub's
+`/repos/{owner}/{repo}/languages` endpoint and sums bytes across repos. To
+stay inside GitHub's unauthenticated rate limit (~60 requests/hour/IP), the
+sample is capped to the person's 8 most recently updated, non-fork repos
+rather than every repo they've ever pushed to — a reasonable proxy for "what
+this person actually works in now" without burning the whole hourly budget
+on one lookup. The language panel is labeled "by bytes written" so the
+methodology is never a mystery.
+
+## What's cached, and why
+
+A profile lookup already costs 2 requests (user + repo list) plus up to 8
+more for language sampling. Searching the same name twice in a session
+shouldn't cost anything, so results are cached in `sessionStorage` per
+username for 30 minutes. Clear the tab or wait it out to force a refetch.
+
+## Stack
+
+React + Vite, no backend, no database. `html-to-image` handles the PNG
+render/copy-to-clipboard on the client — nothing is uploaded anywhere.
+
+## Running it
 
 ```bash
 npm install
 npm run dev
 ```
 
-## Build
-
 ```bash
-npm run build
+npm run build   # production bundle
+npm run lint    # eslint
 ```
 
-## Deploy
+## Shipping it
 
-Push this repo to GitHub, then import it on Vercel. Framework preset: **Vite**.
-No environment variables needed.
-
-## Notes
-
-The GitHub API allows ~60 unauthenticated requests per hour per IP, which is
-plenty for a demo. Each profile lookup makes two requests.
+It's a static Vite build, so any static host works. This one's configured
+for Vercel: push to GitHub, import the repo, framework preset **Vite**, no
+environment variables required.
