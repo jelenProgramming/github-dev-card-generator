@@ -49,7 +49,7 @@ export default function App() {
         <div className="mastheadTop">
           <div className="logo">
             <span className="logo__mark">{'</>'}</span>
-            <span className="logo__text">DevCard</span>
+            <span className="logo__text">GitHub Dev Tracker</span>
           </div>
           <div className="langToggle" role="group" aria-label="Language">
             <button

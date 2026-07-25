@@ -1,4 +1,4 @@
-# DevCard
+# GitHub Dev Tracker
 
 Point it at a GitHub username, get back a card worth screenshotting: avatar,
 bio, headline stats, a language breakdown, and the repos that earned the
@@ -11,7 +11,7 @@ Language breakdowns on most "GitHub card" tools count one vote per repo, so
 a person with twenty tiny HTML playgrounds and one real Rust project looks
 like an HTML developer. That's wrong, so this doesn't do that.
 
-Instead, DevCard pulls each repo's actual language byte counts from GitHub's
+Instead, GitHub Dev Tracker pulls each repo's actual language byte counts from GitHub's
 `/repos/{owner}/{repo}/languages` endpoint and sums bytes across repos. To
 stay inside GitHub's unauthenticated rate limit (~60 requests/hour/IP), the
 sample is capped to the person's 8 most recently updated, non-fork repos

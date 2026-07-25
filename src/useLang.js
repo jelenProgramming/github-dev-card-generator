@@ -6,7 +6,7 @@ import { useCallback, useState } from 'react'
 const COPY = {
   en: {
     hero: {
-      tagline: 'Turn any GitHub username into a profile at a glance.',
+      tagline: "Check up on anyone's GitHub without getting out of bed.",
       tryPrefix: 'Try a username like',
       orOwn: 'or your own.',
     },
@@ -39,7 +39,7 @@ const COPY = {
   },
   de: {
     hero: {
-      tagline: 'GitHub-Namen eingeben, Profil auf einen Blick sehen.',
+      tagline: 'GitHub-Profile checken, ohne das Bett zu verlassen.',
       tryPrefix: 'Probier einen Namen wie',
       orOwn: 'oder deinen eigenen.',
     },
@@ -72,7 +72,7 @@ const COPY = {
   },
   sl: {
     hero: {
-      tagline: 'Katero koli uporabniško ime GitHub spremeni v profil na prvi pogled.',
+      tagline: 'Preveri tuj GitHub profil, ne da bi vstal iz postelje.',
       tryPrefix: 'Poskusi uporabniško ime, kot je',
       orOwn: 'ali svoje.',
     },
