@@ -5,6 +5,10 @@ const COLORS = {
   Shell: '#89e051', Swift: '#F05138', Kotlin: '#A97BFF', Dart: '#00B4AB',
 }
 
+function language_color(name) {
+  return COLORS[name] || '#8b8b9a'
+}
+
 export default function LanguageBars({ langs, label }) {
   if (!langs.length) return null
   return (
@@ -14,14 +18,14 @@ export default function LanguageBars({ langs, label }) {
         {langs.map((l) => (
           <div className="lang" key={l.name}>
             <div className="lang__head">
-              <span className="lang__dot" style={{ background: COLORS[l.name] || '#8b8b9a' }} />
+              <span className="lang__dot" style={{ background: language_color(l.name) }} />
               <span className="lang__name">{l.name}</span>
               <span className="lang__pct">{l.pct}%</span>
             </div>
             <div className="lang__track">
               <div
                 className="lang__fill"
-                style={{ width: `${l.pct}%`, background: COLORS[l.name] || '#8b8b9a' }}
+                style={{ width: `${l.pct}%`, background: language_color(l.name) }}
               />
             </div>
           </div>
