@@ -1,38 +1,33 @@
 # GitHub Dev Tracker
 
-Point it at a GitHub username, get back a card worth screenshotting: avatar,
-bio, headline stats, a language breakdown, and the repos that earned the
-most stars. Hit "Download PNG" and the whole thing renders to an image you
-can actually share, instead of just a URL people have to click through.
+Type a GitHub username and get a card with the avatar, bio, stats (repos, stars, forks, followers), a language
+breakdown and the most-starred repos. "Download PNG" or "Copy image" turns the card into an image you can share.
+UI in English, German and Slovenian.
+
+**Live:** https://github-dev-card-generator-gamma.vercel.app
 
 ## Why bytes, not repo count
 
-Language breakdowns on most "GitHub card" tools count one vote per repo, so
-a person with twenty tiny HTML playgrounds and one real Rust project looks
-like an HTML developer. That's wrong, so this doesn't do that.
+Most "GitHub card" tools count one vote per repo, so someone with twenty tiny HTML playgrounds and one real Rust
+project looks like an HTML developer. This one asks GitHub's `/repos/{owner}/{repo}/languages` endpoint for the
+bytes per language and adds them up across repos.
 
-Instead, GitHub Dev Tracker pulls each repo's actual language byte counts from GitHub's
-`/repos/{owner}/{repo}/languages` endpoint and sums bytes across repos. To
-stay inside GitHub's unauthenticated rate limit (~60 requests/hour/IP), the
-sample is capped to the person's 8 most recently updated, non-fork repos
-rather than every repo they've ever pushed to — a reasonable proxy for "what
-this person actually works in now" without burning the whole hourly budget
-on one lookup. The language panel is labeled "by bytes written" so the
-methodology is never a mystery.
+That costs one extra request per repo, and without a token GitHub allows about 60 requests per hour per IP, so only
+the 8 most recently updated non-fork repos are sampled. The panel is labeled "by bytes written" so it's clear what
+the numbers mean.
 
-## What's cached, and why
+## What's cached
 
-A profile lookup already costs 2 requests (user + repo list) plus up to 8
-more for language sampling. Searching the same name twice in a session
-shouldn't cost anything, so results are cached in `sessionStorage` per
-username for 30 minutes. Clear the tab or wait it out to force a refetch.
+One lookup is 2 requests (user + repo list) plus up to 8 for languages. Results are cached in `sessionStorage` per
+username for 30 minutes, so searching the same name again in the same tab costs nothing. Open a new tab or wait
+30 minutes to fetch fresh data.
 
 ## Stack
 
-React + Vite, no backend, no database. `html-to-image` handles the PNG
-render/copy-to-clipboard on the client — nothing is uploaded anywhere.
+React 18 + Vite, no backend. Data comes straight from the public GitHub API. `html-to-image` renders the PNG in the
+browser, nothing is uploaded anywhere. Deployed on Vercel as a static site.
 
-## Running it
+## Run locally
 
 ```bash
 npm install
@@ -40,12 +35,6 @@ npm run dev
 ```
 
 ```bash
-npm run build   # production bundle
+npm run build   # production bundle in dist/
 npm run lint    # eslint
 ```
-
-## Shipping it
-
-It's a static Vite build, so any static host works. This one's configured
-for Vercel: push to GitHub, import the repo, framework preset **Vite**, no
-environment variables required.
