@@ -44,13 +44,14 @@ export async function getProfile(username) {
   const cached = readCache(username)
   if (cached) return cached
 
+  const userUrl = `${API}/users/${encodeURIComponent(username)}`
   const [userRes, reposRes] = await Promise.all([
-    fetch(`${API}/users/${username}`),
-    fetch(`${API}/users/${username}/repos?per_page=100&sort=updated`),
+    fetch(userUrl),
+    fetch(`${userUrl}/repos?per_page=100&sort=updated`),
   ])
 
   if (userRes.status === 404) throw new Error('No user with that username.')
-  if (userRes.status === 403) throw new Error('GitHub rate limit hit. Wait a minute and retry.')
+  if (userRes.status === 403 || userRes.status === 429) throw new Error('GitHub rate limit hit. Wait a minute and retry.')
   if (!userRes.ok) throw new Error('Could not load this profile.')
 
   const user = await userRes.json()
