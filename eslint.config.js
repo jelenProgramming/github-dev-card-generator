@@ -20,5 +20,10 @@ export default defineConfig([
       globals: globals.browser,
       parserOptions: { ecmaFeatures: { jsx: true } },
     },
+    rules: {
+      // Without eslint-plugin-react, core ESLint can't see JSX usage of
+      // components, so capitalised identifiers are ignored (Vite template default).
+      'no-unused-vars': ['error', { varsIgnorePattern: '^[A-Z_]', argsIgnorePattern: '^[A-Z_]' }],
+    },
   },
 ])
