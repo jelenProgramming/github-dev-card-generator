@@ -7,8 +7,12 @@ export default function RepoCard({ repo, t }) {
       <p className="repo__desc">{repo.description || t.noDescription}</p>
       <div className="repo__meta">
         {repo.language && <span>{repo.language}</span>}
-        <span><Star className="meta-ico" aria-hidden="true" /> {repo.stargazers_count}</span>
-        <span><GitFork className="meta-ico" aria-hidden="true" /> {repo.forks_count}</span>
+        <span>
+          <Star className="meta-ico" aria-hidden="true" /> {repo.stargazers_count}
+        </span>
+        <span>
+          <GitFork className="meta-ico" aria-hidden="true" /> {repo.forks_count}
+        </span>
       </div>
     </a>
   )

@@ -1,14 +1,13 @@
 import { MapPin, Building2, Link as LinkIcon, CalendarDays } from 'lucide-react'
 
-function fmtDate(iso, lang) {
-  return new Date(iso).toLocaleDateString(lang === 'de' ? 'de-DE' : 'en-GB', {
-    year: 'numeric',
-    month: 'short',
-  })
-}
+const LOCALES = { en: 'en-GB', de: 'de-DE', sl: 'sl-SI' }
 
-export default function ProfileCard({ user, t }) {
-  const lang = t.joined === 'dabei seit' ? 'de' : 'en'
+export default function ProfileCard({ user, lang, t }) {
+  const dateFormat = { year: 'numeric', month: 'short' } //"Mar 2015"
+  const joined = new Date(user.created_at).toLocaleDateString(LOCALES[lang], dateFormat)
+  let blogUrl = user.blog
+  if (blogUrl && !blogUrl.startsWith('http')) blogUrl = 'https://' + blogUrl //"example.com" alone would be a relative link
+
   return (
     <section className="profile">
       <img className="profile__avatar" src={user.avatar_url} alt={user.login} />
@@ -19,17 +18,27 @@ export default function ProfileCard({ user, t }) {
         </a>
         {user.bio && <p className="profile__bio">{user.bio}</p>}
         <ul className="profile__meta">
-          {user.location && <li><MapPin className="meta-ico" aria-hidden="true" /> {user.location}</li>}
-          {user.company && <li><Building2 className="meta-ico" aria-hidden="true" /> {user.company}</li>}
+          {user.location && (
+            <li>
+              <MapPin className="meta-ico" aria-hidden="true" /> {user.location}
+            </li>
+          )}
+          {user.company && (
+            <li>
+              <Building2 className="meta-ico" aria-hidden="true" /> {user.company}
+            </li>
+          )}
           {user.blog && (
             <li>
               <LinkIcon className="meta-ico" aria-hidden="true" />{' '}
-              <a href={user.blog.startsWith('http') ? user.blog : `https://${user.blog}`} target="_blank" rel="noreferrer">
+              <a href={blogUrl} target="_blank" rel="noreferrer">
                 {user.blog.replace(/^https?:\/\//, '')}
               </a>
             </li>
           )}
-          <li><CalendarDays className="meta-ico" aria-hidden="true" /> {t.joined} {fmtDate(user.created_at, lang)}</li>
+          <li>
+            <CalendarDays className="meta-ico" aria-hidden="true" /> {t.joined} {joined}
+          </li>
         </ul>
       </div>
     </section>

@@ -6,8 +6,8 @@ export default function SearchBar({ onSearch, loading, t }) {
 
   function submit(e) {
     e.preventDefault()
-    const v = value.trim()
-    if (v) onSearch(v)
+    const username = value.trim()
+    if (username) onSearch(username) //empty search would just be a 404
   }
 
   return (
@@ -22,7 +22,13 @@ export default function SearchBar({ onSearch, loading, t }) {
         spellCheck={false}
       />
       <button className="search__btn" type="submit" disabled={loading}>
-        {loading ? t.loading : <><Search className="btn-ico" aria-hidden="true" /> {t.lookUp}</>}
+        {loading ? (
+          t.loading
+        ) : (
+          <>
+            <Search className="btn-ico" aria-hidden="true" /> {t.lookUp}
+          </>
+        )}
       </button>
     </form>
   )

@@ -463,10 +463,8 @@ body {
   .lang__fill { transition: none; }
 }
 
-/* divider between the hero and the content. the decorative wave is dropped
-   in favour of a plain rule - the element stays so nothing else shifts. */
+/* plain rule between the hero and the content */
 .divider { margin: 26px 0 22px; border-top: 1px solid var(--border); }
-.divider svg { display: none; }
 
 /* lucide sizing */
 .meta-ico { width: 13px; height: 13px; stroke-width: 2.2; vertical-align: -2px; margin-right: 2px; color: var(--subtle); }
