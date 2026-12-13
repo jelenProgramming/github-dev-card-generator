@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 
 // Strings are grouped by the UI section that uses them rather than one flat
 // bag of keys. Each section is its own object so a component can destructure
@@ -133,10 +133,13 @@ function persistLang(value) {
 export function useLang() {
   const [lang, setLangState] = useState(readStoredLang)
 
+  useEffect(() => {
+    document.documentElement.lang = lang //also on first load, not just when you click a button
+  }, [lang])
+
   const setLang = useCallback((next) => {
     if (!SUPPORTED.includes(next)) return
     setLangState(next)
-    if (typeof document !== 'undefined') document.documentElement.lang = next
     persistLang(next)
   }, [])
 
