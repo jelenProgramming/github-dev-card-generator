@@ -1,8 +1,10 @@
 const API = 'https://api.github.com'
 
-//without a token GitHub allows ~60 requests per hour per IP. one lookup is 2 (user + repo list)
+//without a token GitHub allows ~60 requests per hour per IP. one lookup is 2 (user + first repo page)
 //plus 1 per repo for its languages, so only 8 repos get their languages fetched
 const LANGUAGE_SAMPLE_SIZE = 8
+const REPOS_PER_PAGE = 100
+const MAX_REPO_PAGES = 5 //500 repos is plenty, every extra page costs a request
 const CACHE_PREFIX = 'devcard:profile:'
 const CACHE_TTL_MS = 30 * 60 * 1000 //30 min, searching the same name again costs 0 requests
 
@@ -40,22 +42,32 @@ async function fetchLanguageBytes(owner, repo) {
   }
 }
 
+//pages until a short one. complete is false if a page failed, so the caller won't cache it
+async function fetch_all_repos(userUrl) {
+  const repos = []
+  for (let page = 1; page <= MAX_REPO_PAGES; page++) {
+    const res = await fetch(`${userUrl}/repos?per_page=${REPOS_PER_PAGE}&sort=updated&page=${page}`)
+    if (!res.ok) return { repos, complete: false }
+    const pageRepos = await res.json()
+    repos.push(...pageRepos)
+    if (pageRepos.length < REPOS_PER_PAGE) break
+  }
+  return { repos, complete: true }
+}
+
 export async function getProfile(username) {
   const cached = readCache(username)
   if (cached) return cached
 
   const userUrl = `${API}/users/${encodeURIComponent(username)}`
-  const [userRes, reposRes] = await Promise.all([
-    fetch(userUrl),
-    fetch(`${userUrl}/repos?per_page=100&sort=updated`),
-  ])
+  const [userRes, repoList] = await Promise.all([fetch(userUrl), fetch_all_repos(userUrl)])
 
   if (userRes.status === 404) throw new Error('No user with that username.')
   if (userRes.status === 403 || userRes.status === 429) throw new Error('GitHub rate limit hit. Wait a minute and retry.')
   if (!userRes.ok) throw new Error('Could not load this profile.')
 
   const user = await userRes.json()
-  const repos = reposRes.ok ? await reposRes.json() : []
+  const { repos } = repoList
 
   //repos come sorted by updated, so these are the 8 newest. forks are mostly other people's code
   const sample = repos.filter((r) => !r.fork).slice(0, LANGUAGE_SAMPLE_SIZE)
@@ -64,7 +76,7 @@ export async function getProfile(username) {
   )
 
   const data = { user, repos, languageBreakdowns, sampledRepoCount: sample.length }
-  if (reposRes.ok) writeCache(username, data) //a failed repo list would stick as 0 stars for 30 min
+  if (repoList.complete) writeCache(username, data) //a failed repo list would stick as 0 stars for 30 min
   return data
 }
 
