@@ -101,10 +101,12 @@ body {
   font-size: 13px;
   color: var(--subtle);
   user-select: none;
+  flex-shrink: 0; /* on phones the input squeezed it down to "ub.com/" */
 }
 
 .search__input {
   flex: 1;
+  min-width: 0; /* inputs have a built-in min width, this lets it shrink instead */
   border: none;
   background: transparent;
   color: var(--text);
