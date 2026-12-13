@@ -1,14 +1,12 @@
 const API = 'https://api.github.com'
 
-// GitHub's unauthenticated rate limit is ~60 req/hr per IP. A plain profile
-// lookup costs 2 (user + repos). Byte-accurate language stats need one more
-// request per repo (`/repos/{owner}/{repo}/languages`), so we only sample
-// the repos most likely to represent someone's active language mix instead
-// of hitting every repo they've ever pushed to.
+//without a token GitHub allows ~60 requests per hour per IP. one lookup is 2 (user + repo list)
+//plus 1 per repo for its languages, so only 8 repos get their languages fetched
 const LANGUAGE_SAMPLE_SIZE = 8
 const CACHE_PREFIX = 'devcard:profile:'
-const CACHE_TTL_MS = 30 * 60 * 1000 // 30 min - long enough to dedupe repeat lookups in one sitting
+const CACHE_TTL_MS = 30 * 60 * 1000 //30 min, searching the same name again costs 0 requests
 
+//sessionStorage so the cache is gone when the tab is closed
 function readCache(username) {
   try {
     const raw = window.sessionStorage.getItem(CACHE_PREFIX + username.toLowerCase())
@@ -28,8 +26,7 @@ function writeCache(username, data) {
       JSON.stringify({ savedAt: Date.now(), data }),
     )
   } catch {
-    // sessionStorage can be unavailable or full - caching is an optimization,
-    // not a requirement, so just skip it.
+    //storage full or blocked, the cache is just a bonus so skip it
   }
 }
 
@@ -59,9 +56,7 @@ export async function getProfile(username) {
   const user = await userRes.json()
   const repos = reposRes.ok ? await reposRes.json() : []
 
-  // Sample the most recently updated non-fork repos for byte-accurate
-  // language totals. `repos` is already sorted by `updated`, so slicing
-  // gives us the repos this person actually touches, not their oldest ones.
+  //repos come sorted by updated, so these are the 8 newest. forks are mostly other people's code
   const sample = repos.filter((r) => !r.fork).slice(0, LANGUAGE_SAMPLE_SIZE)
   const languageBreakdowns = await Promise.all(
     sample.map((r) => fetchLanguageBytes(user.login, r.name)),
@@ -72,9 +67,7 @@ export async function getProfile(username) {
   return data
 }
 
-// Sums bytes-per-language across the sampled repos' `/languages` responses,
-// so someone with twenty one-file HTML repos and one large Rust project
-// reads as a Rust developer, not an "HTML developer".
+//bytes, not repo count: twenty tiny HTML repos shouldn't outvote one big Rust project
 export function topLanguages(languageBreakdowns, max = 6) {
   const totalsByLang = {}
   for (const breakdown of languageBreakdowns) {
@@ -82,7 +75,7 @@ export function topLanguages(languageBreakdowns, max = 6) {
       totalsByLang[name] = (totalsByLang[name] || 0) + bytes
     }
   }
-  const total = Object.values(totalsByLang).reduce((a, b) => a + b, 0) || 1
+  const total = Object.values(totalsByLang).reduce((a, b) => a + b, 0) || 1 //no code at all, don't divide by 0
   return Object.entries(totalsByLang)
     .sort((a, b) => b[1] - a[1])
     .slice(0, max)
