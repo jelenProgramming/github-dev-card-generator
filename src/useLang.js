@@ -1,8 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 
-// Strings are grouped by the UI section that uses them rather than one flat
-// bag of keys. Each section is its own object so a component can destructure
-// just the slice it needs, e.g. `t.hero.tagline` or `t.stats.repos`.
+//grouped per UI section so a component gets only its slice, e.g. t.stats
 const COPY = {
   en: {
     hero: {
@@ -122,14 +120,10 @@ function persistLang(value) {
   try {
     window.localStorage.setItem(STORAGE_KEY, value)
   } catch {
-    // localStorage can be unavailable (private mode, quota, disabled) - the
-    // toggle still works for the session, it just won't be remembered.
+    //private mode or blocked storage, the language just isn't remembered
   }
 }
 
-// Small hook wrapping language selection + persistence so App doesn't have
-// to carry the load/save logic inline. Returns the active language code,
-// its copy object, and a setter that also persists + updates <html lang>.
 export function useLang() {
   const [lang, setLangState] = useState(readStoredLang)
 
