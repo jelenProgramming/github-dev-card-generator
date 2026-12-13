@@ -1,45 +1,44 @@
 const API = 'https://api.github.com'
 
-// GitHub's unauthenticated rate limit is ~60 req/hr per IP. A plain profile
-// lookup costs 2 (user + repos). Byte-accurate language stats need one more
-// request per repo (`/repos/{owner}/{repo}/languages`), so we only sample
-// the repos most likely to represent someone's active language mix instead
-// of hitting every repo they've ever pushed to.
+// without a token GitHub allows ~60 requests per hour per IP. One lookup is 2 (user + repo list)
+// plus 1 per repo for its languages, so I only ask for the languages of the 8 newest repos
 const LANGUAGE_SAMPLE_SIZE = 8
 const CACHE_PREFIX = 'devcard:profile:'
-const CACHE_TTL_MS = 30 * 60 * 1000 // 30 min - long enough to dedupe repeat lookups in one sitting
+const CACHE_TIME = 30 * 60 * 1000 //30 min in ms
 
+// region cache
+// searching the same name twice in one session shouldn't cost another 10 requests,
+// so every result goes into sessionStorage with the time it was saved
 function readCache(username) {
   try {
-    const raw = window.sessionStorage.getItem(CACHE_PREFIX + username.toLowerCase())
-    if (!raw) return null
-    const entry = JSON.parse(raw)
-    if (Date.now() - entry.savedAt > CACHE_TTL_MS) return null
+    const saved = sessionStorage.getItem(CACHE_PREFIX + username.toLowerCase()) //GitHub names aren't case sensitive
+    if (!saved) return null
+    const entry = JSON.parse(saved)
+    if (Date.now() - entry.savedAt > CACHE_TIME) return null //too old, fetch again
     return entry.data
   } catch {
-    return null
+    return null //storage blocked or broken JSON, act like there's no cache
   }
 }
 
 function writeCache(username, data) {
   try {
-    window.sessionStorage.setItem(
-      CACHE_PREFIX + username.toLowerCase(),
-      JSON.stringify({ savedAt: Date.now(), data }),
-    )
+    const entry = { savedAt: Date.now(), data: data }
+    sessionStorage.setItem(CACHE_PREFIX + username.toLowerCase(), JSON.stringify(entry))
   } catch {
-    // sessionStorage can be unavailable or full - caching is an optimization,
-    // not a requirement, so just skip it.
+    //storage full or blocked, the cache is just a bonus so skip it
   }
 }
+// endregion
 
-async function fetchLanguageBytes(owner, repo) {
+// region github
+async function fetchLanguages(owner, repo) {
   try {
-    const res = await fetch(`${API}/repos/${owner}/${repo}/languages`)
+    const res = await fetch(`${API}/repos/${owner}/${repo}/languages`) //{ "JavaScript": 12345, "CSS": 678 } in bytes
     if (!res.ok) return {}
-    return res.json()
+    return await res.json()
   } catch {
-    return {}
+    return {} //one broken repo shouldn't break the whole card
   }
 }
 
@@ -47,9 +46,10 @@ export async function getProfile(username) {
   const cached = readCache(username)
   if (cached) return cached
 
+  //user and repo list don't depend on each other, so both at the same time
   const [userRes, reposRes] = await Promise.all([
     fetch(`${API}/users/${username}`),
-    fetch(`${API}/users/${username}/repos?per_page=100&sort=updated`),
+    fetch(`${API}/users/${username}/repos?per_page=100&sort=updated`), //sort=updated so the newest repos come first
   ])
 
   if (userRes.status === 404) throw new Error('No user with that username.')
@@ -57,51 +57,64 @@ export async function getProfile(username) {
   if (!userRes.ok) throw new Error('Could not load this profile.')
 
   const user = await userRes.json()
-  const repos = reposRes.ok ? await reposRes.json() : []
+  let repos = []
+  if (reposRes.ok) repos = await reposRes.json() //no repo list = card without repos, not an error
 
-  // Sample the most recently updated non-fork repos for byte-accurate
-  // language totals. `repos` is already sorted by `updated`, so slicing
-  // gives us the repos this person actually touches, not their oldest ones.
-  const sample = repos.filter((r) => !r.fork).slice(0, LANGUAGE_SAMPLE_SIZE)
+  //forks are mostly other people's code, so they don't count for languages
+  const sample = []
+  for (const repo of repos) {
+    if (sample.length === LANGUAGE_SAMPLE_SIZE) break
+    if (!repo.fork) sample.push(repo)
+  }
   const languageBreakdowns = await Promise.all(
-    sample.map((r) => fetchLanguageBytes(user.login, r.name)),
+    sample.map((repo) => fetchLanguages(user.login, repo.name)),
   )
 
-  const data = { user, repos, languageBreakdowns, sampledRepoCount: sample.length }
+  const data = { user, repos, languageBreakdowns }
   writeCache(username, data)
   return data
 }
+// endregion
 
-// Sums bytes-per-language across the sampled repos' `/languages` responses,
-// so someone with twenty one-file HTML repos and one large Rust project
-// reads as a Rust developer, not an "HTML developer".
-export function topLanguages(languageBreakdowns, max = 6) {
-  const totalsByLang = {}
-  for (const breakdown of languageBreakdowns) {
-    for (const [name, bytes] of Object.entries(breakdown)) {
-      totalsByLang[name] = (totalsByLang[name] || 0) + bytes
+// region stats
+// languages by bytes, not by repo count: otherwise twenty tiny HTML repos and one big Rust project
+// would make you an "HTML developer"
+export function topLanguages(languageBreakdowns) {
+  const bytesByLang = {}
+  let total = 0
+  for (const repoLangs of languageBreakdowns) {
+    for (const name in repoLangs) {
+      if (!bytesByLang[name]) bytesByLang[name] = 0
+      bytesByLang[name] += repoLangs[name] //add up the same language across all sampled repos
+      total += repoLangs[name]
     }
   }
-  const total = Object.values(totalsByLang).reduce((a, b) => a + b, 0) || 1
-  return Object.entries(totalsByLang)
-    .sort((a, b) => b[1] - a[1])
-    .slice(0, max)
-    .map(([name, bytes]) => ({ name, pct: Math.round((bytes / total) * 100) }))
+
+  const langs = []
+  for (const name in bytesByLang) {
+    langs.push({
+      name: name,
+      bytes: bytesByLang[name],
+      pct: Math.round((bytesByLang[name] / total) * 100),
+    })
+  }
+  langs.sort((a, b) => b.bytes - a.bytes) //biggest first
+  return langs.slice(0, 6) //top 6
 }
 
-export function topRepos(repos, max = 6) {
-  return [...repos]
-    .sort((a, b) => b.stargazers_count - a.stargazers_count)
-    .slice(0, max)
+export function topRepos(repos) {
+  const sorted = [...repos] //copy, sort() would change the original list
+  sorted.sort((a, b) => b.stargazers_count - a.stargazers_count)
+  return sorted.slice(0, 6)
 }
 
-export function totals(repos) {
-  return repos.reduce(
-    (acc, r) => {
-      acc.stars += r.stargazers_count
-      acc.forks += r.forks_count
-      return acc
-    },
-    { stars: 0, forks: 0 },
-  )
+export function countStarsAndForks(repos) {
+  let stars = 0
+  let forks = 0
+  for (const repo of repos) {
+    stars += repo.stargazers_count
+    forks += repo.forks_count
+  }
+  return { stars, forks }
 }
+// endregion
