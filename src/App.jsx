@@ -19,7 +19,7 @@ function WaveDivider() {
 }
 
 export default function App() {
-  const { lang, t, setLang } = useLang()
+  const { lang, t, setLang, supported } = useLang()
   const [data, setData] = useState(null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
@@ -52,27 +52,16 @@ export default function App() {
             <span className="logo__text">GitHub Dev Tracker</span>
           </div>
           <div className="langToggle" role="group" aria-label="Language">
-            <button
-              type="button"
-              className={lang === 'en' ? 'langToggle__btn langToggle__btn--on' : 'langToggle__btn'}
-              onClick={() => setLang('en')}
-            >
-              EN
-            </button>
-            <button
-              type="button"
-              className={lang === 'de' ? 'langToggle__btn langToggle__btn--on' : 'langToggle__btn'}
-              onClick={() => setLang('de')}
-            >
-              DE
-            </button>
-            <button
-              type="button"
-              className={lang === 'sl' ? 'langToggle__btn langToggle__btn--on' : 'langToggle__btn'}
-              onClick={() => setLang('sl')}
-            >
-              SL
-            </button>
+            {supported.map((code) => (
+              <button
+                key={code}
+                type="button"
+                className={lang === code ? 'langToggle__btn langToggle__btn--on' : 'langToggle__btn'}
+                onClick={() => setLang(code)}
+              >
+                {code.toUpperCase()}
+              </button>
+            ))}
           </div>
         </div>
         <p className="tagline">{t.hero.tagline}</p>
