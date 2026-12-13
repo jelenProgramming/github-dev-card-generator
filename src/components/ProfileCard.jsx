@@ -1,14 +1,15 @@
 import { MapPin, Building2, Link as LinkIcon, CalendarDays } from 'lucide-react'
 
+const LOCALES = { en: 'en-GB', de: 'de-DE', sl: 'sl-SI' } //one date format per UI language
+
 function fmtDate(iso, lang) {
-  return new Date(iso).toLocaleDateString(lang === 'de' ? 'de-DE' : 'en-GB', {
+  return new Date(iso).toLocaleDateString(LOCALES[lang], {
     year: 'numeric',
     month: 'short',
   })
 }
 
-export default function ProfileCard({ user, t }) {
-  const lang = t.joined === 'dabei seit' ? 'de' : 'en'
+export default function ProfileCard({ user, lang, t }) {
   return (
     <section className="profile">
       <img className="profile__avatar" src={user.avatar_url} alt={user.login} />
