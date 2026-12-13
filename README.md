@@ -1,24 +1,23 @@
 # GitHub Dev Tracker
 
-Point it at a GitHub username, get back a card worth screenshotting: avatar,
-bio, headline stats, a language breakdown, and the repos that earned the
-most stars. Hit "Download PNG" and the whole thing renders to an image you
-can actually share, instead of just a URL people have to click through.
+Type a GitHub username and get a card with the avatar, bio, stats, a language
+breakdown and the most-starred repos. "Download PNG" or "Copy image" turns the
+card into an image you can share. UI in English, German and Slovenian.
+
+**Live:** https://github-dev-card-generator-gamma.vercel.app
 
 ## Why bytes, not repo count
 
 Language breakdowns on most "GitHub card" tools count one vote per repo, so
 a person with twenty tiny HTML playgrounds and one real Rust project looks
-like an HTML developer. That's wrong, so this doesn't do that.
+like an HTML developer.
 
 Instead, GitHub Dev Tracker pulls each repo's actual language byte counts from GitHub's
 `/repos/{owner}/{repo}/languages` endpoint and sums bytes across repos. To
 stay inside GitHub's unauthenticated rate limit (~60 requests/hour/IP), the
 sample is capped to the person's 8 most recently updated, non-fork repos
-rather than every repo they've ever pushed to — a reasonable proxy for "what
-this person actually works in now" without burning the whole hourly budget
-on one lookup. The language panel is labeled "by bytes written" so the
-methodology is never a mystery.
+rather than every repo they've ever pushed to. The language panel is labeled
+"by bytes written" so it's clear what the numbers mean.
 
 ## What's cached, and why
 
