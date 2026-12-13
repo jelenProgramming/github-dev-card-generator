@@ -64,7 +64,7 @@ export async function getProfile(username) {
   )
 
   const data = { user, repos, languageBreakdowns, sampledRepoCount: sample.length }
-  writeCache(username, data)
+  if (reposRes.ok) writeCache(username, data) //a failed repo list would stick as 0 stars for 30 min
   return data
 }
 
