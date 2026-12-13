@@ -97,7 +97,7 @@ export default function App() {
       {data && (
         <main className="result">
           <div ref={cardRef} className="exportSurface">
-            <ProfileCard user={data.user} t={t.profile} />
+            <ProfileCard user={data.user} lang={lang} t={t.profile} />
             <StatGrid user={data.user} stars={sums.stars} forks={sums.forks} t={t.stats} />
             <LanguageBars langs={langs} label={t.sections.topLanguages} />
             {repos.length > 0 && (
