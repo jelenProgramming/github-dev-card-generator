@@ -29,7 +29,7 @@ username for 30 minutes. Clear the tab or wait it out to force a refetch.
 ## Stack
 
 React + Vite, no backend, no database. `html-to-image` handles the PNG
-render/copy-to-clipboard on the client — nothing is uploaded anywhere.
+render/copy-to-clipboard on the client. Nothing is uploaded anywhere.
 
 ## Running it
 
