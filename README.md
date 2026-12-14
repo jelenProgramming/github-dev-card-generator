@@ -21,8 +21,8 @@ rather than every repo they've ever pushed to. The language panel is labeled
 
 ## What's cached, and why
 
-A profile lookup already costs 2 requests (user + repo list) plus up to 8
-more for language sampling. Searching the same name twice in a session
+A profile lookup already costs 2 requests (user + first 100 repos, one more
+per extra 100, up to 500) plus up to 8 more for language sampling. Searching the same name twice in a session
 shouldn't cost anything, so results are cached in `sessionStorage` per
 username for 30 minutes. Clear the tab or wait it out to force a refetch.
 
