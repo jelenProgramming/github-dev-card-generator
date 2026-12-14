@@ -11,8 +11,6 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "@fontsource/ibm-plex-mono": "^5.2.6",
-    "@fontsource/instrument-sans": "^5.2.6",
     "html-to-image": "^1.11.13",
     "lucide-react": "^1.24.0",
     "react": "^18.3.1",
