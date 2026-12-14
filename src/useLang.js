@@ -15,7 +15,7 @@ const COPY = {
     },
     sections: {
       mostStarred: 'Most-starred repos',
-      topLanguages: 'Top languages (by bytes written)',
+      topLanguages: (n) => `Top languages (by bytes written, latest non-fork repos: ${n})`,
     },
     profile: {
       joined: 'joined',
@@ -48,7 +48,7 @@ const COPY = {
     },
     sections: {
       mostStarred: 'Repos mit den meisten Sternen',
-      topLanguages: 'Top-Sprachen (nach Code-Umfang)',
+      topLanguages: (n) => `Top-Sprachen (nach Code-Umfang, neueste eigene Repos: ${n})`,
     },
     profile: {
       joined: 'dabei seit',
@@ -81,7 +81,7 @@ const COPY = {
     },
     sections: {
       mostStarred: 'Repozitoriji z največ zvezdicami',
-      topLanguages: 'Glavni jeziki (po obsegu kode)',
+      topLanguages: (n) => `Glavni jeziki (po obsegu kode, najnovejši lastni repozitoriji: ${n})`,
     },
     profile: {
       joined: 'član od',

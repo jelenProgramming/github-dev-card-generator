@@ -88,7 +88,8 @@ export default function App() {
           <div ref={cardRef} className="exportSurface">
             <ProfileCard user={data.user} lang={lang} t={t.profile} />
             <StatGrid user={data.user} stars={sums.stars} forks={sums.forks} t={t.stats} />
-            <LanguageBars langs={langs} label={t.sections.topLanguages} />
+            {/*say which repos were counted, otherwise an odd language looks like a bug*/}
+            <LanguageBars langs={langs} label={t.sections.topLanguages(data.sampledRepoCount)} />
             {repos.length > 0 && (
               <section className="repos">
                 <h3 className="section-title">{t.sections.mostStarred}</h3>
